@@ -16,5 +16,9 @@ export default defineConfig({
 		},
 		// Requires the icbplays.net zone to be on the same Cloudflare account.
 		domains: ["icbplays.net", "www.icbplays.net"],
+		// Also serve on icbplays-net.<subdomain>.workers.dev. This defaults to
+		// false once `domains` is set, but the domains can't serve until the
+		// zone's nameservers move from Route 53 to Cloudflare.
+		workersDev: true,
 	},
 });
