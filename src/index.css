@@ -1,0 +1,321 @@
+:root {
+  --eva-telop: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --eva-display: "League Gothic", "Arial Narrow", sans-serif;
+  --eva-mono: "Share Tech Mono", ui-monospace, monospace;
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-serif: "Newsreader", Georgia, serif;
+  /* Only used by the Modern/Mono themes, which this site doesn't use. */
+  --eva-wide: sans-serif;
+  --eva-type: ui-monospace, monospace;
+  --eva-geist: ui-sans-serif, system-ui, sans-serif;
+  --eva-geist-mono: ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #060405; }
+
+.eva-root, .eva-root > .eu-shell { min-height: 100svh; }
+.eu-shell { position: relative; background: var(--eu-bg); color: var(--eu-ink); font-family: var(--eva-telop); }
+
+/* CRT scanlines over the whole cockpit. Static, so no motion concerns. */
+.eu-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- cockpit frame ---------- */
+.cockpit {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 12px clamp(10px, 2vw, 24px) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Alert levels re-theme the board through the kit's own tokens.
+   Registering them as <color> lets the palette fade between levels
+   instead of snapping. Berserk uses the kit's Emergency Red palette. */
+@property --eu-bg { syntax: "<color>"; inherits: true; initial-value: #060405; }
+@property --eu-surface { syntax: "<color>"; inherits: true; initial-value: #0b0607; }
+@property --eu-accent { syntax: "<color>"; inherits: true; initial-value: #f08724; }
+@property --eu-accent-ink { syntax: "<color>"; inherits: true; initial-value: #060405; }
+@property --eu-border { syntax: "<color>"; inherits: true; initial-value: rgba(240, 135, 36, 0.5); }
+@property --eu-border-soft { syntax: "<color>"; inherits: true; initial-value: rgba(240, 135, 36, 0.24); }
+@property --eu-ink { syntax: "<color>"; inherits: true; initial-value: #f4e8dc; }
+@property --eu-muted { syntax: "<color>"; inherits: true; initial-value: rgba(244, 232, 220, 0.62); }
+.cockpit {
+  background: var(--eu-bg);
+  transition:
+    --eu-bg 800ms var(--eu-ease-out), --eu-surface 800ms var(--eu-ease-out),
+    --eu-accent 800ms var(--eu-ease-out), --eu-accent-ink 800ms var(--eu-ease-out),
+    --eu-border 800ms var(--eu-ease-out), --eu-border-soft 800ms var(--eu-ease-out),
+    --eu-ink 800ms var(--eu-ease-out), --eu-muted 800ms var(--eu-ease-out);
+}
+@media (prefers-reduced-motion: reduce) { .cockpit { transition: none; } }
+.cockpit[data-level="critical"] {
+  --eu-border-soft: rgba(227, 28, 24, 0.34);
+}
+.cockpit[data-level="berserk"] {
+  --eu-bg: #050203;
+  --eu-surface: #0a0304;
+  --eu-surface-2: #160506;
+  --eu-accent: #ff2218;
+  --eu-accent-ink: #2c0402;
+  --eu-border: rgba(255, 34, 24, 0.65);
+  --eu-border-soft: rgba(255, 34, 24, 0.28);
+  --eu-ink: #ffe8e2;
+  --eu-muted: rgba(255, 220, 210, 0.62);
+  --eu-glow: 0 0 14px rgba(255, 34, 24, 0.55);
+}
+
+.hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--eu-accent);
+}
+.hud-brand h1 { margin: 0; font: 400 clamp(56px, 6vw, 84px)/0.82 var(--eva-display); letter-spacing: 0.02em; }
+.hud-brand h1 span { color: var(--eu-accent); text-shadow: var(--eu-glow); }
+.hud-brand p { margin: 6px 0 0; font: 700 13px/1.2 var(--eva-telop); letter-spacing: 0.16em; color: var(--eu-accent); }
+.hud-brand p span { font: 800 13px/1 var(--eva-mincho); margin-left: 6px; color: var(--eu-muted); letter-spacing: 0; }
+
+.sound-toggle { align-self: center; font: 700 13px/1 var(--eva-telop); letter-spacing: 0.12em; min-width: 132px; }
+
+/* ---- cyberpunk treatment ---- */
+/* RGB-split glitch on the title at critical and berserk: two short (80 ms)
+   tears per cycle, well under the 3-flashes-per-second limit. */
+.cockpit[data-level="critical"] .hud-brand h1,
+.cockpit[data-level="berserk"] .hud-brand h1 { animation: glitch 2.6s steps(1, end) infinite; }
+.cockpit[data-level="berserk"] .hud-brand h1 { animation-duration: 1.7s; }
+@keyframes glitch {
+  0%, 100% { text-shadow: none; transform: none; }
+  61% { text-shadow: -3px 0 rgba(0, 240, 255, 0.75), 3px 0 rgba(255, 0, 90, 0.75); transform: translateX(2px) skewX(-4deg); }
+  64% { text-shadow: none; transform: none; }
+  88% { text-shadow: 2px 0 rgba(0, 240, 255, 0.7), -2px 0 rgba(255, 0, 90, 0.7); transform: translateX(-2px); clip-path: inset(18% 0 44% 0); }
+  91% { text-shadow: none; transform: none; clip-path: none; }
+}
+/* CRT vignette, deeper as the board escalates. */
+.cockpit::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+.cockpit[data-level="berserk"]::before {
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(60, 0, 0, 0.6) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cockpit .hud-brand h1 { animation: none !important; }
+}
+
+.hud-readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+/* three-column HUD */
+.hud-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(300px, 380px);
+  gap: 12px;
+  align-items: start;
+}
+.hud-col, .hud-center { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* main column: the relay network fills the center */
+.hud-center > .panel { flex: 1; }
+
+/* logic flow, full width */
+.network .panel-body { display: grid; place-items: center; flex: 1; min-height: 440px; }
+.network .panel-body > * { width: 100%; }
+.flow .panel-body { padding: 0; overflow: hidden; }
+.flow-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; min-height: 460px; }
+.flow-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-left: 1px solid var(--eu-border-soft);
+  background: var(--eu-surface);
+}
+.flow-side-head { margin: 0; font: 700 13px/1 var(--eva-telop); letter-spacing: 0.14em; color: var(--eu-accent); }
+.flow-side-head span { font: 800 12px/1 var(--eva-mincho); color: var(--eu-muted); margin-left: 6px; letter-spacing: 0; }
+.flow-facts { margin: auto 0 0; display: grid; gap: 6px; font: 400 12px/1.2 var(--eva-mono); letter-spacing: 0.08em; }
+.flow-facts div { display: flex; justify-content: space-between; border-top: 1px solid var(--eu-border-soft); padding-top: 6px; }
+.flow-facts dt { color: var(--eu-muted); }
+.flow-facts dd { margin: 0; color: var(--eu-ink); }
+.flow-facts dd.hold { color: var(--eu-mint); }
+
+/* synchronization: phase plot, scope, offset strips side by side */
+.sync-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+
+/* reserved boxes while lazy panels load, so nothing below jumps */
+.lazy-slot { border: 1px solid var(--eu-border-soft); background: var(--eu-surface); }
+.flow-slot { min-height: 500px; }
+.sync-slot { min-height: 420px; }
+.charts-slot { min-height: 330px; }
+
+/* charts */
+.charts-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+
+/* panels: hairline frame with amber corner brackets */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--eu-border-soft);
+  background: var(--eu-surface);
+}
+.panel::before, .panel::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--eu-accent);
+  pointer-events: none;
+}
+.panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--eu-border-soft);
+}
+.panel-head h2 { margin: 0; font: 700 14px/1 var(--eva-telop); letter-spacing: 0.14em; color: var(--eu-accent); }
+.panel-jp { font: 800 12px/1 var(--eva-mincho); color: var(--eu-muted); margin-left: 8px; letter-spacing: 0; }
+.panel-meta { font: 400 11px/1 var(--eva-mono); letter-spacing: 0.1em; color: var(--eu-alert); }
+.panel-body { padding: 12px; min-width: 0; }
+
+/* fixed-height canvases so nothing grows unbounded */
+
+.countdown { max-width: none; }
+.cd-source {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 1.5px solid var(--cd-col);
+  color: var(--cd-col);
+  font: 700 13px/1 var(--eva-telop);
+  letter-spacing: 0.1em;
+}
+.cd-source-jp { font: 800 13px/1 var(--eva-mincho); }
+/* in the narrow right column the lamps sit under the digits */
+.hud-col .eu-cd-grid { grid-template-columns: 1fr; }
+
+.eu-check-jp { margin-left: auto; font: 800 12px/1 var(--eva-mincho); color: var(--eu-muted); }
+
+.hud-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 2px solid var(--eu-accent);
+  font: 400 12px/1.4 var(--eva-mono);
+  letter-spacing: 0.1em;
+  color: var(--eu-muted);
+}
+.hud-foot span[lang="ja"] { font-family: var(--eva-mincho); color: var(--eu-accent); }
+
+@media (max-width: 1200px) {
+  .hud-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hud-center { grid-column: 1 / -1; order: -1; }
+  .charts-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-layout { grid-template-columns: minmax(0, 1fr); }
+  .flow-side { border-left: 0; border-top: 1px solid var(--eu-border-soft); }
+  .sync-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sync-grid > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .sync-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .hud-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hud-grid { grid-template-columns: minmax(0, 1fr); }
+  .eu-countdown-chassis { min-width: 0; }
+}
+
+.cockpit > *, .hud-top > *, .hud-readouts > * { min-width: 0; }
+
+/* ---------- live motion ---------- */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Two pulses on the kit's 500 ms alarm beat when the board escalates
+   into critical or berserk: 2 flashes per second, under the 3/s limit. */
+.level-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(227, 28, 24, 0.05), rgba(227, 28, 24, 0.32));
+  box-shadow: inset 0 0 0 6px var(--eu-alert);
+  opacity: 0;
+}
+
+.relay-badge { animation: badge-pop 280ms var(--eu-ease-out); }
+@keyframes badge-pop { from { opacity: 0; transform: scale(1.25); filter: brightness(2); } }
+
+.sequence { list-style: none; margin: 0; padding: 0; }
+.sequence .eu-check-row { cursor: default; transition: border-color 200ms var(--eu-ease-out); }
+.sequence .eu-check-row[data-done] { border-color: var(--eu-border); }
+.sequence .eu-check-ind { animation: badge-pop 280ms var(--eu-ease-out); }
+
+/* system log */
+.syslog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 182px;
+  overflow: hidden;
+  font: 400 12px/1.25 var(--eva-mono);
+  letter-spacing: 0.04em;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.syslog li { display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); animation: log-in 300ms var(--eu-ease-out); }
+.syslog-at { flex: none; color: var(--eu-muted); }
+.syslog-text { color: var(--eu-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syslog li[data-level="standby"] .syslog-text { color: var(--eu-mint); }
+.syslog li[data-level="contact"] .syslog-text { color: #7cc0ff; }
+.syslog li[data-level="critical"] .syslog-text { color: var(--eu-accent); }
+.syslog li[data-level="berserk"] .syslog-text { color: var(--eu-alert); }
+.syslog li[data-entry] .syslog-text { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes log-in { from { opacity: 0; transform: translateY(-6px); background: rgba(255, 255, 255, 0.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .level-flash { display: none; }
+  .relay-badge, .sequence .eu-check-ind, .syslog li { animation: none; }
+}
+
+/* ---------- error pages ---------- */
+.error-screen { width: 100%; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; }
+.error-hazard { height: 18px; background: repeating-linear-gradient(-45deg, var(--eu-alert) 0 14px, #060405 14px 28px); }
+.error-body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding: 32px clamp(16px, 4vw, 40px);
+}
+.error-text { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 560px; }
+.error-code { margin: 0; font: 400 13px/1 var(--eva-mono); letter-spacing: 0.16em; color: var(--eu-alert); }
+.error-text h1 { margin: 0; font: 400 clamp(56px, 9vw, 112px)/0.88 var(--eva-display); color: var(--eu-ink); }
+.error-text h1 span { display: block; font: 800 clamp(22px, 3vw, 34px)/1.2 var(--eva-mincho); color: var(--eu-alert); }
+.error-msg { margin: 0; font: 500 19px/1.35 var(--eva-telop); color: var(--eu-muted); }
+.error-text .eu-btn { text-decoration: none; }
